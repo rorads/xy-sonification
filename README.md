@@ -1,7 +1,8 @@
-
 # XY Sonification
 
-A data sonification tool that converts quantum physics data (specifically Rabi oscillation patterns) into sound. This project allows you to explore different methods of sonification through an interactive Streamlit dashboard.
+A data sonification tool that converts quantum physics data (specifically Rabi oscillation patterns) into sound. It lets you explore different methods of sonification in the browser.
+
+**Live: https://sonify.rorads.com/**
 
 ![XY Sonification](static/screenshot_audio.png)
 
@@ -14,100 +15,51 @@ This application provides multiple sonification strategies to transform data int
 - **Harmonic Mapping**: Maps data to harmonic content for rich timbral variations
 - **Euclidean Distance**: Sonifies the distance between consecutive data points
 
-The dashboard also includes data visualization tools to help you understand your data before sonifying it.
+Each strategy has its own sliders and a live spectrogram preview; the loaded sound gets a player, a spectrogram and a WAV download. A Data Exploration page shows statistics, a preview table and time-series, scatter and histogram charts.
 
 Currently it's assumed that the X will be time (or analogous), and the Y will be the data to sonify.
 
-![Dashboard Screenshot](static/screenshot_viz.png)
+## The web app (`web/`)
 
-## Hosted Dashboard
+A static, client-side app: plain HTML, CSS and JavaScript modules, no framework, no build step and no runtime dependencies. Uploaded CSV files are read in the browser and never leave it.
 
-The dashboard is hosted on Streamlit Cloud at https://xy-sonification.streamlit.app/
+| File | Role |
+| --- | --- |
+| `web/index.html` | The page, including the How to and About content |
+| `web/css/style.css` | Styles; light/dark via `prefers-color-scheme` |
+| `web/js/app.js` | Routing (`#/explore`, `#/how-to`, `#/about`), data loading, controls, audio |
+| `web/js/dsp.js` | The five strategies, ported line by line from `Sonification.py` |
+| `web/js/spectrum.js` | Radix-2 FFT and STFT/dB, matching `librosa.stft` + `amplitude_to_db(ref=np.max)` |
+| `web/js/plot.js` | Canvas charts, including a log-frequency spectrogram (magma) |
+| `web/js/csv.js`, `wav.js`, `params.js` | CSV parsing, 16-bit WAV encoding, slider definitions |
+| `web/js/worker.js`, `render.js` | Synthesis and spectrograms run in a Web Worker |
+| `web/data/fig3b_multilevel.csv` | Symlink to the default dataset in `data/` |
 
-## Installation and Running
+### Run locally
 
-<details>
-<summary>Option 1: Using Docker (Recommended)</summary>
+Any static file server will do, for example:
 
-Prerequisites:
-- Docker installed on your system
-
-Steps:
-
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/rorads/xy-sonification.git
-   cd xy-sonification
-   ```
-
-2. Build and run the Docker container:
-   ```bash
-   make up
-   ```
-   
-   This will build the Docker image and start a container running the Streamlit app.
-
-3. Access the dashboard in your browser at:
-   ```
-   http://localhost:8501
-   ```
-
-Other useful Docker commands:
 ```bash
-make logs     # View container logs
-make stop     # Stop and remove the container
-make clean    # Remove container and image
+python3 -m http.server 8765 -d web
+# open http://localhost:8765/
 ```
 
-</details>
+(Opening `index.html` from disk won't work: browsers block module workers and `fetch` on `file://`.)
 
-<details>
-<summary>Option 2: Running Directly with Streamlit</summary>
+### Tests
 
-Prerequisites:
-- Python 3.12+
-- pip or uv package manager
+```bash
+# JS port vs the numpy original, sample by sample, for every strategy
+uv run python scripts/compare_py_js.py
 
-Steps:
+# Browser check (system Chrome via Playwright) against a running server;
+# screenshots go to drafts/
+uv run --with playwright python web/tests/e2e.py http://localhost:8765/
+```
 
-1. Clone this repository:
-   ```bash
-   git clone https://github.com/rorads/xy-sonification.git
-   cd xy-sonification
-   ```
+### Hosting
 
-2. Create and activate a virtual environment:
-   ```bash
-   uv venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   ```
-
-3. Install dependencies:
-   ```bash
-   uv sync
-   ```
-
-4. Run the Streamlit app:
-   ```bash
-   streamlit run dashboard.py
-   ```
-
-5. Access the dashboard in your browser at:
-   ```
-   http://localhost:8501
-   ```
-
-</details>
-
-## Usage
-
-1. When you first open the dashboard, it will use the default dataset (`fig3b_multilevel.csv`).
-2. Explore the data in the "Data Exploration" tab, which shows statistics and visualizations.
-3. Switch to the "Sonification" tab to convert the data to sound.
-4. Select a sonification method from the sidebar.
-5. Adjust parameters to change how the data is sonified.
-6. Click the "Generate" button to create and play the audio.
-7. Download the generated audio file for further use.
+S3 + CloudFront + ACM + Route 53, in Terraform under [`infra/`](infra/README.md). Deploy with `infra/deploy.sh`.
 
 ## Data Format
 
@@ -123,21 +75,28 @@ microseconds, optical_contrast
 2.000000000000000042e-02, -6.617802563678457650e-01
 ```
 
-## Project Structure
+The delimiter is detected automatically (comma, semicolon, tab, pipe or whitespace). Rows where either of the first two columns is not numeric are skipped.
 
-- `dashboard.py` - Main Streamlit application
-- `data/` - Contains sample data files
-- `Dockerfile` & `Makefile` - For containerization and automation
+## Legacy Streamlit app
 
-## Dependencies
+The original Streamlit dashboard (`Sonification.py` and `pages/`) is kept for reference and for the numerical comparison above. It was hosted on Streamlit Community Cloud at https://xy-sonification.streamlit.app/; the scheduled workflow that kept it awake has been removed.
 
-- streamlit
-- numpy
-- pandas
-- matplotlib
-- librosa
-- scipy
-- and others (see `pyproject.toml` for full list)
+<details>
+<summary>Running the Streamlit app</summary>
+
+With Python 3.12 and [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync --python 3.12
+uv run streamlit run Sonification.py
+# http://localhost:8501
+```
+
+Or with Docker: `make up` (see the `Makefile`).
+
+</details>
+
+The `drafting/` directory holds the original experiments and notebook.
 
 ## License
 

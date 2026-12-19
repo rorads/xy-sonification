@@ -23,4 +23,4 @@ ENV PATH="/app/.venv/bin:$PATH"
 ENTRYPOINT []
 
 # Run the Streamlit application
-CMD ["streamlit", "run", "dashboard.py"]
+CMD ["streamlit", "run", "Sonification.py"]

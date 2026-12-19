@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Data Sonification Playground</title>
+<meta name="description" content="Turn XY data into sound: sine, FM, granular, harmonic and Euclidean-distance sonification of Rabi oscillation data, in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f8f54'/%3E%3Cpath d='M4 16c3-9 5-9 8 0s5 9 8 0 5-9 8 0' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="js/app.js">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">XY Sonification</a>
+  <nav aria-label="Pages">
+    <a href="#/" data-route="">Playground</a>
+    <a href="#/explore" data-route="explore">Data Exploration</a>
+    <a href="#/how-to" data-route="how-to">How to</a>
+    <a href="#/about" data-route="about">About</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Shared data source (the Streamlit sidebar's "Configuration"). -->
+  <section class="data-source" id="data-source" aria-label="Data source">
+    <label class="check"><input type="checkbox" id="use-default" checked> Use default data (fig3b_multilevel.csv)</label>
+    <label class="upload" id="upload-wrap" hidden>
+      <span>Upload CSV file</span>
+      <input type="file" id="upload" accept=".csv,text/csv,text/plain">
+    </label>
+    <span class="data-status" id="data-status" role="status"></span>
+  </section>
+
+  <!-- Playground ---------------------------------------------------------->
+  <section class="page" data-page="" id="page-playground">
+    <h1>Data Sonification Playground</h1>
+    <details class="about-exhibit">
+      <summary>About this Exhibition</summary>
+      <p>There is no way for a human to ever hear quantum oscillations directly, but through sonification, we can make them audible. Moving from Sine Wave through to Euclidean Distance, we can increase the complexity and abstractness of the sound we hear.</p>
+      <p>The Data Sonification Playground is an interactive web application that transforms quantum data into sound. It runs entirely in your browser, allowing users to explore different sonification techniques and parameters in real-time, creating a bridge between quantum physics and auditory experience.</p>
+      <p>These sounds trace Rabi oscillations in the pentacene triplet level, following microsecond-scale swings in optical contrast as the molecule's spin state coherently flips between ground and excited triplet configurations. Through bespoke sonification techniques, those quantum pulses become immersive soundscapes—audible echoes of invisible oscillations—that invite listeners to feel the hidden rhythm of light–matter interaction in this exhibition.</p>
+    </details>
+
+    <div class="needs-data">
+      <h2 id="current-title">Current Audio</h2>
+      <div class="current">
+        <div class="current-spec">
+          <canvas class="plot spec" id="current-spec" hidden aria-label="Spectrogram of the current audio"></canvas>
+          <p class="info" id="current-spec-empty">Spectrogram will appear here</p>
+        </div>
+        <div class="current-player">
+          <div id="player" hidden>
+            <audio id="audio" controls preload="auto"></audio>
+            <a id="download" class="download" download>Download</a>
+          </div>
+          <p class="info" id="player-empty">Select a sonification method below and click 'Load Audio' to play and visualize the sound.</p>
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="tabs" role="tablist" aria-label="Sonification methods" id="strategy-tabs"></div>
+      <div id="strategy-panels"></div>
+    </div>
+  </section>
+
+  <!-- Data exploration ---------------------------------------------------->
+  <section class="page" data-page="explore" id="page-explore" hidden>
+    <h1>Data Exploration</h1>
+    <p>Explore and analyse your data before sonification.</p>
+    <div class="needs-data">
+      <h2>Data Statistics and preview</h2>
+      <ul id="stats"></ul>
+      <div class="table-wrap"><table id="head-table"></table></div>
+      <h2>Data Visualization</h2>
+      <div class="tabs" role="tablist" aria-label="Charts" id="viz-tabs">
+        <button role="tab" aria-selected="true" data-viz="ts">Time Series</button>
+        <button role="tab" aria-selected="false" data-viz="scatter">Scatter Plot</button>
+        <button role="tab" aria-selected="false" data-viz="hist">Histogram</button>
+      </div>
+      <canvas class="plot chart" id="viz" aria-label="Data chart"></canvas>
+    </div>
+  </section>
+
+  <!-- How to --------------------------------------------------------------->
+  <section class="page prose" data-page="how-to" id="page-how-to" hidden>
+    <h1>How to Use This Dashboard</h1>
+    <p>This dashboard allows you to explore different ways of converting data to sound through sonification techniques.</p>
+
+    <h3>1. Data Input</h3>
+    <ul>
+      <li>By default, the dashboard uses the <code>fig3b_multilevel.csv</code> dataset (Rabi oscillation data).</li>
+      <li>To use your own data, uncheck the "Use default data" option at the top of the page and upload a CSV file. Ensure your file adheres to the format requirements below. The file is read in your browser and never uploaded anywhere.</li>
+    </ul>
+
+    <h3>2. Navigation</h3>
+    <ul>
+      <li>Use the links at the top of the page to navigate between the available pages.</li>
+      <li>The main <strong>Data Sonification Playground</strong> page is where you can generate and listen to sounds based on your data.</li>
+      <li>The <strong>Data Exploration</strong> page shows statistics and visualisations of your data.</li>
+      <li>This <strong>How to…</strong> page provides these instructions.</li>
+    </ul>
+
+    <h3>3. Sonification Process</h3>
+    <ul>
+      <li>On the <strong>Data Sonification Playground</strong> page, you will find several tabs, each representing a different sonification strategy.</li>
+      <li>Click on a tab (e.g., "Sine Wave", "FM Synthesis") to select that strategy.</li>
+      <li>Within each tab, you'll find controls (sliders) to adjust the parameters specific to that sonification method. The text under each slider explains its effect.</li>
+      <li>Next to the controls, there is a <strong>Spectrogram Preview</strong> which updates in real-time as you adjust the parameters, giving you a visual representation of the sound's frequency content over time.</li>
+      <li>When you are happy with the parameters, click the <strong>"Load [Strategy Name] Audio"</strong> button within the tab. This generates the audio based on your settings.</li>
+      <li>The generated audio will appear in the <strong>Current Audio</strong> section at the top of the page. Here you can:
+        <ul>
+          <li>See the <strong>Spectrogram</strong> of the generated audio.</li>
+          <li>Use the <strong>Audio Player</strong> to listen to the sound.</li>
+          <li><strong>Download</strong> the audio as a <code>.wav</code> file using the provided link.</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>Data Format Requirements</h3>
+    <p>Your CSV data should contain at least two numerical columns. The application will use the <strong>first column as the X-axis (time)</strong> and the <strong>second column as the Y-axis (value to be sonified)</strong>.</p>
+    <p>Example format:</p>
+<pre><code>time_microseconds, optical_contrast
+0.015, -0.4925
+0.0175, -0.4933
+0.020, -0.6618
+...more data...</code></pre>
+    <p>Non-numeric values or rows with missing data in the first two columns will be skipped.</p>
+
+    <h3>Sonification Methods Explained</h3>
+    <p>Each tab offers a different way to map your data (specifically, the Y-axis values) to sound:</p>
+
+    <h4>Sine Wave</h4>
+    <p><em>Analogy:</em> Reading data points like musical notes on a simple scale.</p>
+    <p><em>Detail:</em> This is the most direct method. Each data point from your Y-axis is mapped to the <strong>frequency (pitch)</strong> of a pure sine wave tone. Higher data values produce higher pitched notes. The X-axis determines the sequence in time. You control the <strong>duration</strong> of each tone and the <strong>minimum/maximum frequency</strong> range.</p>
+
+    <h4>FM Synthesis</h4>
+    <p><em>Analogy:</em> A base musical tone gets "wobbled" or warped in a controlled way.</p>
+    <p><em>Detail:</em> Frequency Modulation (FM) synthesis creates complex timbres. Here, the Y-axis data controls the <strong>modulation index</strong> – essentially, <em>how much</em> the base <strong>carrier frequency</strong> is modulated by another (modulator) frequency. Higher data values lead to a larger modulation index, resulting in richer, more complex, and sometimes dissonant sounds. You control the <strong>tone duration</strong>, the base <strong>carrier frequency</strong>, and the <strong>range of the modulation index</strong>.</p>
+
+    <h4>Granular Synthesis</h4>
+    <p><em>Analogy:</em> Breaking the data into tiny sound fragments ("grains") and scattering them to form a texture.</p>
+    <p><em>Detail:</em> This technique creates evolving soundscapes. Each data point influences the <strong>frequency (pitch)</strong> of a very short sound segment called a grain. The X-axis value determines the placement of the grain in the overall audio timeline. You control the <strong>grain size</strong> (duration of each fragment) and the <strong>density</strong> (how much the grains overlap), shaping the resulting texture from sparse clicks to dense clouds.</p>
+
+    <h4>Harmonic Mapping</h4>
+    <p><em>Analogy:</em> Adjusting the overtones of an instrument to change its sound colour (timbre).</p>
+    <p><em>Detail:</em> This method focuses on timbre rather than just pitch. A <strong>base frequency</strong> is chosen, and the Y-axis data determines the <strong>number and intensity of harmonics</strong> (overtones) added to that base frequency. Higher data values introduce more or stronger harmonics, making the sound richer or brighter. You control the <strong>tone duration</strong>, the <strong>base frequency</strong>, and the <strong>maximum number of harmonics</strong> considered.</p>
+
+    <h4>Euclidean Distance</h4>
+    <p><em>Analogy:</em> Listening to the <em>change</em> or <em>jump</em> between consecutive data points, not their absolute level.</p>
+    <p><em>Detail:</em> This strategy highlights the rate of change in your data. It calculates the <strong>Euclidean distance</strong> (a measure of the straight-line separation) between consecutive (X, Y) points. This distance value is then mapped to <strong>frequency (pitch)</strong>. Larger jumps or differences between successive data points result in higher-pitched sounds, making it effective for identifying volatility or sudden shifts. You control the <strong>tone duration</strong> and the <strong>minimum/maximum frequency</strong> range corresponding to the smallest/largest calculated distances.</p>
+  </section>
+
+  <!-- About ---------------------------------------------------------------->
+  <section class="page prose" data-page="about" id="page-about" hidden>
+    <h1>About</h1>
+    <h2>About this Dashboard</h2>
+    <p>This dashboard is a tool to help you explore different ways of converting data to sound. It allows you to explore various methods of sonifying scientific data, specifically focusing on Rabi oscillation patterns. Each sonification strategy highlights different aspects of the data through sound.</p>
+
+    <h3>What is Data Sonification?</h3>
+    <p>Data sonification is the process of converting data into sound. While data visualization uses visual elements to represent data, sonification uses auditory elements. This approach can provide new insights into data patterns, especially for:</p>
+    <ul>
+      <li>Time-series data where patterns evolve over time</li>
+      <li>Multi-dimensional data that might be difficult to visualize</li>
+      <li>Accessibility purposes, offering data interpretation for visually impaired users</li>
+      <li>Identifying subtle patterns that might be missed in visual representations</li>
+    </ul>
+
+    <h3>Developed by</h3>
+    <p>This tool was created by <a href="https://github.com/rorads">Rory Scott</a>, as part of 'Quantum Playground'. More details of which can be found <a href="https://qntm.rorads.com/">here</a>.</p>
+
+    <h3>Contact and Feedback</h3>
+    <p>If you have suggestions, questions, or would like to contribute to this project, please reach out via <a href="https://github.com/rorads/xy-sonification">GitHub</a>.</p>
+  </section>
+</main>
+
+<template id="tpl-panel">
+  <div class="panel" role="tabpanel">
+    <p class="blurb"></p>
+    <div class="panel-grid">
+      <div class="controls">
+        <div class="sliders"></div>
+        <button class="primary load" type="button"></button>
+      </div>
+      <div class="preview">
+        <h3>Spectrogram Preview</h3>
+        <canvas class="plot spec" aria-label="Spectrogram preview"></canvas>
+      </div>
+    </div>
+  </div>
+</template>
+</body>
+</html>
