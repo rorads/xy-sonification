@@ -8,7 +8,10 @@ Tagged `project=xy-sonification`, `environment=prod`.
 
     aws login --profile hub          # session for the personal-admin-tf profile
     terraform init && terraform apply
-    infra/deploy.sh                  # from the repo root; no build step
+
+A push to `master` that changes `web/` deploys by itself
+(`.github/workflows/deploy.yml`, role `xy-sonification-deploy`). By hand, if CI is
+broken: `infra/deploy.sh` from the repo root. There is no build step.
 
 `deploy.sh` syncs `web/` (minus `web/tests/`) to the bucket root, sets
 `index.html` to `no-cache` and everything else to five minutes, then
